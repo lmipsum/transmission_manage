@@ -25,11 +25,3 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
-  - repo: local
-    hooks:
-      - id: check-no-tracker-secrets
-        name: Refuse staged content matching tracker-passkey patterns
-        entry: python3 ./scripts/pre-commit/check_no_tracker_secrets.py
-        language: system
-        pass_filenames: true
-        stages: [pre-commit]

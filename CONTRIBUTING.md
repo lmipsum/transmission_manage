@@ -42,8 +42,8 @@ python -m pytest
 
 Never commit tracker names, announce URLs, passkeys, API tokens, real paths or
 other details of your own setup — not even as examples. Use placeholders such as
-`tracker-one.example.org` or `/path/to/torrents`. The pre-commit hook and CI
-refuse anything shaped like a tracker passkey.
+`tracker-one.example.org` or `/path/to/torrents`. CI refuses anything shaped
+like a tracker passkey or a credential.
 
 ## Pull requests
 
