@@ -246,7 +246,8 @@ class CheckHardLinks:
     def __init__(self, root_dir, remote_dir=None, orphaned_dir=None):
         scan_root = remote_dir or root_dir
         self.inode_count = {}
-        for path in walk_files(scan_root, orphaned_dir):
+        # A set, as upstream's root_files: an orphaned_dir inside the root must not count its files twice.
+        for path in set(walk_files(scan_root, orphaned_dir)):
             if os.path.islink(path):
                 continue
             try:
