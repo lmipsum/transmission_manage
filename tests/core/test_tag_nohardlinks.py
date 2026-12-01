@@ -69,6 +69,16 @@ def test_linked_main_file_marks_the_folder_linked(layout):
     assert CheckHardLinks(str(root)).nohardlink(str(folder)) is False
 
 
+def test_an_orphaned_dir_inside_root_is_counted_once(layout):
+    root, media = layout
+    orphaned = root / ".orphaned"
+    orphaned.mkdir()
+    f = write(root / "Release" / "movie.mkv", 100)
+    os.link(f, orphaned / "movie.mkv")
+    os.link(f, media / "movie.mkv")
+    assert CheckHardLinks(str(root), orphaned_dir=str(orphaned)).nohardlink(str(f)) is False
+
+
 @pytest.mark.parametrize("make", ["missing", "empty"])
 def test_unreadable_or_empty_paths_fail_closed(layout, make):
     root, _ = layout
