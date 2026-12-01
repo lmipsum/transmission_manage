@@ -14,8 +14,14 @@ HASH = "c" * 40
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("https://tracker.example.org/announce?passkey=abc123", "https://tracker.example.org/announce?passkey=***"),
-        ("https://tracker.example.org/announce/0123456789abcdef0123", "https://tracker.example.org/announce/***"),
+        (
+            "https://tracker.example.org/announce?passkey=abc123",  # gitleaks:allow
+            "https://tracker.example.org/announce?passkey=***",
+        ),
+        (
+            "https://tracker.example.org/announce/0123456789abcdef0123",  # gitleaks:allow
+            "https://tracker.example.org/announce/***",
+        ),
         ("https://t.example.org/0123456789abcdef0123/announce", "https://t.example.org/***/announce"),
         ("udp://t.example.org:1337/announce?uid=9&key=zz", "udp://t.example.org:1337/announce?uid=***&key=***"),
     ],
@@ -29,6 +35,7 @@ def test_redact_keeps_bare_hashes_readable():
 
 
 def test_redacting_filter_applies_to_formatted_records():
-    record = logging.LogRecord("x", logging.INFO, __file__, 1, "url=%s", ("https://e.org/announce?passkey=s3cret",), None)
+    url = "https://e.org/announce?passkey=s3cret"  # gitleaks:allow
+    record = logging.LogRecord("x", logging.INFO, __file__, 1, "url=%s", (url,), None)
     RedactingFilter().filter(record)
     assert record.getMessage() == "url=https://e.org/announce?passkey=***"
