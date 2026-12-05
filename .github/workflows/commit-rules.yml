@@ -1,0 +1,17 @@
+name: commit-rules
+
+# Every commit, and a pull request's title and description, against the shared
+# lmipsum commit rules at the version .pre-commit-config.yaml pins.
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  commit-rules:
+    permissions:
+      contents: read
+    uses: lmipsum/.github/.github/workflows/commit-rules.yml@main
