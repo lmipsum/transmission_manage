@@ -4,7 +4,7 @@
 default_install_hook_types: [pre-commit, commit-msg]
 repos:
   - repo: https://github.com/lmipsum/.github
-    rev: v1.0.1
+    rev: v1.1.0
     hooks:
       - id: commit-rules
   - repo: https://github.com/pre-commit/pre-commit-hooks
