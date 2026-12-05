@@ -1,7 +1,12 @@
 ---
-# Same hook set as qbit_manage.
+# Same hook set as qbit_manage, and the shared lmipsum commit rules.
 # Install with: pip install pre-commit && pre-commit install
+default_install_hook_types: [pre-commit, commit-msg]
 repos:
+  - repo: https://github.com/lmipsum/.github
+    rev: v1.0.1
+    hooks:
+      - id: commit-rules
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
