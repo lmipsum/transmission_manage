@@ -1,17 +1,10 @@
 name: tests
 
+# Every change, documentation included: the tests are required checks of every pull request.
 on:
   push:
     branches: [main, dev]
-    paths-ignore:
-      - "**/*.md"
-      - "LICENSE"
-      - "NOTICE"
   pull_request:
-    paths-ignore:
-      - "**/*.md"
-      - "LICENSE"
-      - "NOTICE"
 
 permissions:
   contents: read
