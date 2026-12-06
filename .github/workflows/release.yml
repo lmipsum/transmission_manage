@@ -1,0 +1,19 @@
+name: release
+
+# Releases through the shared release flow (lmipsum/.github).
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release-please:
+    uses: lmipsum/.github/.github/workflows/release-please.yml@main
+    with:
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
