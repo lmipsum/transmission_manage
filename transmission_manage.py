@@ -25,7 +25,7 @@ from modules.transmission import TransmissionError
 from modules.util import Failed
 from modules.webhooks import Webhooks
 
-__version__ = "0.1.2"
+__version__ = "0.1.2"  # x-release-please-version
 
 # Execution order follows qbit_manage: fix state first, then tag, then remove.
 COMMAND_ORDER = (
