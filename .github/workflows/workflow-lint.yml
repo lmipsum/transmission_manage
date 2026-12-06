@@ -1,0 +1,15 @@
+name: workflow-lint
+
+# The workflows and dependabot.yml through the shared lint (lmipsum/.github).
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  workflow-lint:
+    permissions:
+      contents: read
+    uses: lmipsum/.github/.github/workflows/workflow-lint.yml@main
