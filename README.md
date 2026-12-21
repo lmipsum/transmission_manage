@@ -3,6 +3,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/lmipsum/transmission_manage/tests.yml?branch=main&label=tests&style=plastic)](https://github.com/lmipsum/transmission_manage/actions/workflows/tests.yml)
 [![Secrets scan](https://img.shields.io/github/actions/workflow/status/lmipsum/transmission_manage/secrets-scan.yml?branch=main&label=secrets%20scan&style=plastic)](https://github.com/lmipsum/transmission_manage/actions/workflows/secrets-scan.yml)
 [![Release](https://img.shields.io/github/v/release/lmipsum/transmission_manage?style=plastic)](https://github.com/lmipsum/transmission_manage/releases/latest)
+[![PyPI](https://img.shields.io/pypi/v/transmission-manage?style=plastic)](https://pypi.org/project/transmission-manage/)
 [![License](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmipsum%2Ftransmission_manage%2Fmain%2Fpyproject.toml&query=%24.project.license&label=license&color=blue&style=plastic)](LICENSE)
 [![Python](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmipsum%2Ftransmission_manage%2Fmain%2Fpyproject.toml&query=%24.project%5B'requires-python'%5D&label=python&logo=python&logoColor=white&color=3776AB&style=plastic)](https://www.python.org/)
 [![Ruff](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmipsum%2Ftransmission_manage%2Fmain%2F.pre-commit-config.yaml&query=%24.repos%5B2%5D.rev&label=ruff&logo=ruff&logoColor=white&color=D7FF64&style=plastic)](https://github.com/astral-sh/ruff)
@@ -26,10 +27,8 @@ different tracker status model), the table below says so.
 Requires Python 3.11+ and network access to Transmission's RPC port.
 
 ```bash
-git clone https://github.com/lmipsum/transmission_manage.git
-cd transmission_manage
-python -m pip install .
-cp config/config.yml.sample config/config.yml   # then edit it
+python -m pip install transmission-manage
+curl -fsSLo config.yml https://raw.githubusercontent.com/lmipsum/transmission_manage/main/config/config.yml.sample   # then edit it
 ```
 
 The sample config starts in `dry_run` mode; review the log of a dry run before
@@ -38,7 +37,7 @@ switching it off.
 ## Usage
 
 ```bash
-python transmission_manage.py --config-file config/config.yml
+python -m transmission_manage --config-file config.yml
 ```
 
 Runs are one-shot: schedule them with cron or a systemd timer. Command-line
