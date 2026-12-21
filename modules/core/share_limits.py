@@ -314,14 +314,17 @@ class ShareLimits:
     def update_share_limits_for_group(self, group_name, group_config, torrents):
         group_config = dict(group_config)
         group_upload_speed = group_config["limit_upload_speed"]
+        speed_divisor = len(torrents)
+        if group_config["group_upload_speed_exclude_stopped"]:
+            speed_divisor = max(1, sum(1 for t in torrents if t.get("status") != tr.STATUS_STOPPED))
         if group_upload_speed <= 0:
             group_config["limit_upload_speed"] = -1
         elif group_config["enable_group_upload_speed"]:
-            group_config["limit_upload_speed"] = round(group_upload_speed / len(torrents))
+            group_config["limit_upload_speed"] = round(group_upload_speed / speed_divisor)
             logger.debug(
                 "enable_group_upload_speed set to True. Setting limit_upload_speed to %s / %d = %s kB/s",
                 group_upload_speed,
-                len(torrents),
+                speed_divisor,
                 group_config["limit_upload_speed"],
             )
         if group_config["add_group_to_tag"]:

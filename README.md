@@ -23,7 +23,7 @@ different tracker status model), the table below says so.
 
 ## Getting Started
 
-Requires Python 3.10+ and network access to Transmission's RPC port.
+Requires Python 3.11+ and network access to Transmission's RPC port.
 
 ```bash
 git clone https://github.com/lmipsum/transmission_manage.git
