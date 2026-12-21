@@ -15,6 +15,7 @@ dependencies = ["PyYAML>=6.0", "pytimeparse2>=1.7"]
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.7"]
+publish = ["build==1.6.1", "twine==7.0.0"]
 
 [project.urls]
 Repository = "https://github.com/lmipsum/transmission_manage"
