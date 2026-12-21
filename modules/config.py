@@ -197,6 +197,9 @@ def validate_share_limit_action(raw, cleanup, group):
 
     Upstream also rejects cleanup combined with a removing action; those actions are rejected outright here.
     """
+    if isinstance(raw, str) and raw.lower() == "pause":
+        logger.warning("share_limit_action 'pause' is deprecated for the grouping '%s'; using 'Stop'. Update your config.", group)
+        raw = "Stop"
     if raw is not None and raw != "" and (not isinstance(raw, str) or raw not in SHARE_LIMIT_ACTIONS):
         if raw in UNSUPPORTED_SHARE_LIMIT_ACTIONS:
             raise Failed(

@@ -987,6 +987,12 @@ def test_valid_action_passes_validator(action):
     assert validate_share_limit_action(action, cleanup=True, group="g") == action
 
 
+@pytest.mark.parametrize("action", ["pause", "Pause"])
+def test_legacy_pause_maps_to_stop_with_warning(action, caplog):
+    assert validate_share_limit_action(action, cleanup=False, group="g") == "Stop"
+    assert "'pause' is deprecated for the grouping 'g'" in caplog.text
+
+
 def test_invalid_action_raises_failed():
     with pytest.raises(Failed, match="'Bogus'.*Valid values are: Default, Stop"):
         validate_share_limit_action("Bogus", cleanup=False, group="g")
