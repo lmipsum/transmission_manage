@@ -122,6 +122,9 @@ share_limits:
     # <OPTIONAL> limit_upload_speed: KiB/s, -1 unlimited. enable_group_upload_speed splits it across the group.
     limit_upload_speed: -1
     enable_group_upload_speed: false
+    # <OPTIONAL> group_upload_speed_exclude_stopped: with enable_group_upload_speed, stopped torrents are left
+    # out of the split, so the active ones share the full group limit.
+    group_upload_speed_exclude_stopped: false
     # <OPTIONAL> upload_speed_on_limit_reached: with cleanup false, throttle to this KiB/s (-1 unlimited)
     # instead of stopping once a limit is reached. 0 disables it.
     upload_speed_on_limit_reached: 0

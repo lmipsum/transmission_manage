@@ -106,6 +106,7 @@ SHARE_LIMIT_KEYS = {
     "limit_upload_speed",
     "upload_speed_on_limit_reached",
     "enable_group_upload_speed",
+    "group_upload_speed_exclude_stopped",
     "min_num_seeds",
     "share_limit_action",
     "last_active",
@@ -331,9 +332,8 @@ def _check_share_limits(data, settings):
         cfg["upload_speed_on_limit_reached"] = _number(
             options.get("upload_speed_on_limit_reached"), f"{where}.upload_speed_on_limit_reached", -1, 0, (int,)
         )
-        cfg["enable_group_upload_speed"] = _flag(
-            options.get("enable_group_upload_speed"), f"{where}.enable_group_upload_speed", False
-        )
+        for key in ("enable_group_upload_speed", "group_upload_speed_exclude_stopped"):
+            cfg[key] = _flag(options.get(key), f"{where}.{key}", False)
         cfg["min_num_seeds"] = _number(options.get("min_num_seeds"), f"{where}.min_num_seeds", 0, 0, (int,))
         cfg["share_limit_action"] = validate_share_limit_action(options.get("share_limit_action"), cfg["cleanup"], group)
         # 'last_active' is the old name of min_last_active and wins when both are set, as upstream.

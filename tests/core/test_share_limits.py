@@ -634,6 +634,28 @@ def test_enable_group_upload_speed_divides_across_torrents(tmp_path):
         assert upload_calls(client, t) == [{"upload_limited": True, "upload_limit": 256}]  # 250 KiB/s
 
 
+def _split_limits(tmp_path, exclude):
+    # qBittorrent's paused and stopped states are Transmission's stopped status.
+    statuses = [tr.STATUS_SEED, tr.STATUS_STOPPED, tr.STATUS_STOPPED, tr.STATUS_STOPPED]
+    torrents = [torrent(n, status=status) for n, status in enumerate(statuses, start=1)]
+    options = {"limit_upload_speed": 400, "enable_group_upload_speed": True, "group_upload_speed_exclude_stopped": exclude}
+    _, client = run_group(tmp_path, options, torrents)
+    return upload_calls(client, torrents[0])
+
+
+def test_group_upload_speed_exclude_stopped_gives_active_torrent_full_limit(tmp_path):
+    assert _split_limits(tmp_path, exclude=True) == [{"upload_limited": True, "upload_limit": 410}]  # 400 KiB/s
+
+
+def test_group_upload_speed_counts_stopped_by_default(tmp_path):
+    assert _split_limits(tmp_path, exclude=False) == [{"upload_limited": True, "upload_limit": 102}]  # 100 KiB/s
+
+
+def test_group_upload_speed_exclude_stopped_must_be_a_bool(tmp_path):
+    with pytest.raises(Failed, match="group_upload_speed_exclude_stopped must be true or false"):
+        make(tmp_path, groups={"noHL": group(group_upload_speed_exclude_stopped="yes")})
+
+
 def test_cleanup_eligible_torrents_queued_into_tdel_dict(tmp_path):
     t = torrent(ratio=3.0, seeding=99999)
     sl, _ = run_group(tmp_path, {"max_ratio": 2.0, "cleanup": True}, [t])
