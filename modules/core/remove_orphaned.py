@@ -24,6 +24,8 @@ from modules.util import remove_empty_directories
 logger = logging.getLogger("transmission_manage")
 
 PARTIAL_SUFFIX = ".part"
+FIELDS = ["name", "download_dir", "files", "percent_done"]
+SESSION_FIELDS = ["incomplete_dir", "incomplete_dir_enabled"]
 
 
 def find_orphaned_files(root_files, torrent_files):
@@ -67,8 +69,8 @@ class RemoveOrphaned:
 
     def run(self):
         logger.info("Checking for orphaned files")
-        torrents = self.client.torrents(["name", "download_dir", "files", "percent_done"])
-        session = self.client.session(["incomplete_dir", "incomplete_dir_enabled"])
+        torrents = self.client.torrents(FIELDS)
+        session = self.client.session(SESSION_FIELDS)
         incomplete_dir = session.get("incomplete_dir") if session.get("incomplete_dir_enabled") else None
         root_files = set(get_root_files(self.root_dir, self.remote_dir, self.orphaned_dir))
         torrent_files = set()

@@ -20,25 +20,16 @@ from modules.config import validate_share_limit_action
 from modules.core import recheck as rc
 from modules.core import share_limits as sl_mod
 from modules.util import Failed
+from tests import factories
 
 NOW = 1_000_000
 TRACKER = "http://tracker1.example/announce"
 
 
-class FakeClient:
+class FakeClient(factories.FakeClient):
     def __init__(self, torrents=(), session=None):
-        self.items = list(torrents)
-        self.session_values = {"seed_ratio_limited": False, "idle_seeding_limit_enabled": False, "units": {}}
-        self.session_values.update(session or {})
+        super().__init__(torrents, session)
         self.calls = []
-
-    def session(self, fields=None):
-        return dict(self.session_values)
-
-    def torrents(self, fields, hashes=None):
-        if hashes is None:
-            return list(self.items)
-        return [dict(t) for t in self.items if t["hash_string"] in hashes]
 
     def set_labels(self, hashes, labels):
         self.calls.append(("set_labels", hashes[0], list(labels)))
@@ -127,25 +118,27 @@ def torrent(
     size=100,
     download_dir="/data/torrents",
 ):
-    return {
-        "hash_string": f"{n:040x}",
-        "name": name or f"Tv.Series.S01E0{n}-NOGRP",
-        "labels": list(labels),
-        "status": status,
-        "percent_done": done,
-        "total_size": size,
-        "upload_ratio": ratio,
-        "seed_ratio_mode": mode,
-        "seed_ratio_limit": limit,
-        "seed_idle_mode": tr.LIMIT_GLOBAL,
-        "seed_idle_limit": 30,
-        "upload_limited": up is not None,
-        "upload_limit": 0 if up is None else round(up * 1024 / 1000),
-        "seconds_seeding": seeding,
-        "activity_date": activity,
-        "download_dir": download_dir,
-        "tracker_stats": [{"announce": TRACKER, "seeder_count": seeds, "last_announce_succeeded": True}],
-    }
+    name = name or f"Tv.Series.S01E0{n}-NOGRP"
+    return factories.make_torrent(
+        hash_string=f"{n:040x}",
+        name=name,
+        files=[{"name": f"{name}/file.mkv"}],
+        labels=list(labels),
+        status=status,
+        percent_done=done,
+        total_size=size,
+        upload_ratio=ratio,
+        seed_ratio_mode=mode,
+        seed_ratio_limit=limit,
+        seed_idle_mode=tr.LIMIT_GLOBAL,
+        seed_idle_limit=30,
+        upload_limited=up is not None,
+        upload_limit=0 if up is None else round(up * 1024 / 1000),
+        seconds_seeding=seeding,
+        activity_date=activity,
+        download_dir=download_dir,
+        tracker_stats=[{"announce": TRACKER, "seeder_count": seeds, "last_announce_succeeded": True}],
+    )
 
 
 def seed_limit(sl, t, **overrides):

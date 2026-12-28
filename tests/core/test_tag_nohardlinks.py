@@ -9,6 +9,7 @@ from modules.core import tag_nohardlinks as tnh
 from modules.util import CheckHardLinks
 from modules.util import Failed
 from modules.util import path_replace
+from tests import factories
 
 
 def write(path, size):
@@ -107,13 +108,10 @@ def test_path_replace():
 # --- module -------------------------------------------------------------------------------------------
 
 
-class FakeClient:
+class FakeClient(factories.FakeClient):
     def __init__(self, torrents):
-        self.items = torrents
+        super().__init__(torrents)
         self.calls = []
-
-    def torrents(self, fields, hashes=None):
-        return [dict(t) for t in self.items]
 
     def set_labels(self, hashes, labels):
         self.calls.append((tuple(hashes), tuple(labels)))
@@ -125,7 +123,9 @@ class Hooks:
 
 
 def tor(n, download_dir, name, labels, done=1.0):
-    return {"hash_string": f"{n:040x}", "name": name, "download_dir": str(download_dir), "labels": labels, "percent_done": done}
+    return factories.make_torrent(
+        hash_string=f"{n:040x}", name=name, download_dir=str(download_dir), labels=labels, percent_done=done
+    )
 
 
 def context(tmp_path, root, torrents, nohardlinks, commands=None):

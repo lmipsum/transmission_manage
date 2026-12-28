@@ -11,17 +11,15 @@ import transmission_manage
 from modules import transmission as tr
 from modules.config import Config
 from modules.core import tags as tg
+from tests import factories
 
 TRACKERS = "tracker:\n  tracker-one.example.org:\n    tag: TrackerOne\n"
 
 
-class FakeClient:
+class FakeClient(factories.FakeClient):
     def __init__(self, torrents):
-        self.items = torrents
+        super().__init__(torrents)
         self.calls = []
-
-    def torrents(self, fields, hashes=None):
-        return [dict(t) for t in self.items]
 
     def set_labels(self, hashes, labels):
         self.calls.append((tuple(hashes), tuple(labels)))
@@ -34,15 +32,15 @@ class Webhooks:
 
 def torrent(n=1, labels=None, status=tr.STATUS_SEED, stalled=False, private=False, host="tracker-one.example.org"):
     stats = [{"announce": f"https://{host}/announce"}] if host else []
-    return {
-        "hash_string": f"{n:040x}",
-        "name": f"Tv.Series.S01E0{n}-NOGRP",
-        "labels": labels or [],
-        "status": status,
-        "is_stalled": stalled,
-        "is_private": private,
-        "tracker_stats": stats,
-    }
+    return factories.make_torrent(
+        hash_string=f"{n:040x}",
+        name=f"Tv.Series.S01E0{n}-NOGRP",
+        labels=labels or [],
+        status=status,
+        is_stalled=stalled,
+        is_private=private,
+        tracker_stats=stats,
+    )
 
 
 def run(tmp_path, torrents, settings="", trackers=TRACKERS, dry_run=False):

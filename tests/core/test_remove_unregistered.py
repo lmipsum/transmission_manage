@@ -8,45 +8,43 @@ import transmission_manage
 from modules.config import Config
 from modules.core import remove_unregistered as ru
 from modules.util import list_in_text
+from tests import factories
 
 NOW = 1_800_000_000.0
 UNREG = "Unregistered torrent"
 
 
 def tracker(result="Success", succeeded=None, announced=True, state=1, backup=False, host="t1.example.org:443"):
-    return {
-        "announce": f"https://{host}/announce",
-        "host": host,
-        "is_backup": backup,
-        "has_announced": announced,
-        "announce_state": state,
-        "last_announce_succeeded": (result == "Success") if succeeded is None else succeeded,
-        "last_announce_result": result,
-    }
+    return factories.make_tracker(
+        announce=f"https://{host}/announce",
+        host=host,
+        is_backup=backup,
+        has_announced=announced,
+        announce_state=state,
+        last_announce_succeeded=(result == "Success") if succeeded is None else succeeded,
+        last_announce_result=result,
+    )
 
 
 def torrent(n, trackers, labels=None, added=NOW - 86400, done=1.0, files=None, name=None, download_dir="/data"):
     name = name or f"Release.{n}"
-    return {
-        "hash_string": f"{n:040x}",
-        "name": name,
-        "status": 6,
-        "added_date": added,
-        "percent_done": done,
-        "labels": labels or [],
-        "tracker_stats": trackers,
-        "download_dir": download_dir,
-        "files": files if files is not None else [{"name": f"{name}/file.mkv"}],
-    }
+    return factories.make_torrent(
+        hash_string=f"{n:040x}",
+        name=name,
+        status=6,
+        added_date=added,
+        percent_done=done,
+        labels=labels or [],
+        tracker_stats=trackers,
+        download_dir=download_dir,
+        files=files if files is not None else [{"name": f"{name}/file.mkv"}],
+    )
 
 
-class FakeClient:
+class FakeClient(factories.FakeClient):
     def __init__(self, torrents):
-        self.items = torrents
+        super().__init__(torrents)
         self.calls = []
-
-    def torrents(self, fields, hashes=None):
-        return [dict(t) for t in self.items]
 
     def set_labels(self, hashes, labels):
         self.calls.append(("set_labels", tuple(hashes), tuple(labels)))
@@ -244,20 +242,8 @@ def test_error_tag_is_removed_once_the_tracker_works_again(tmp_path):
 
 
 def test_cli_end_to_end_runs_the_module_once(tmp_path, jsonrpc_server):
-    jsonrpc_server.torrents = [
-        {
-            "id": 1,
-            "hashString": "d" * 40,
-            "name": "Gone.Release",
-            "status": 6,
-            "addedDate": time.time() - 86400,
-            "percentDone": 1.0,
-            "labels": [],
-            "downloadDir": "/data",
-            "files": [{"name": "Gone.Release/a.mkv"}],
-            "trackerStats": [tracker(UNREG)],
-        }
-    ]
+    gone = torrent(0xD, [tracker(UNREG)], added=int(time.time()) - 86400, name="Gone.Release")
+    jsonrpc_server.torrents = [gone]
     path = tmp_path / "config.yml"
     path.write_text(
         f"transmission:\n  host: '{jsonrpc_server.host}'\n  retries: 0\n"
@@ -268,7 +254,7 @@ def test_cli_end_to_end_runs_the_module_once(tmp_path, jsonrpc_server):
     methods = [r["body"].get("method") for r in jsonrpc_server.requests]
     assert methods.count("torrent_get") == 1  # one run serves both commands
     removes = [r["body"]["params"] for r in jsonrpc_server.requests if r["body"].get("method") == "torrent_remove"]
-    assert removes == [{"ids": ["d" * 40], "delete_local_data": True}]
+    assert removes == [{"ids": [gone["hash_string"]], "delete_local_data": True}]
 
 
 # --- upstream cases -----------------------------------------------------------------------------------
