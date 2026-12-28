@@ -12,15 +12,13 @@ import transmission_manage
 from modules import transmission as tr
 from modules.config import Config
 from modules.core import recheck as rc
+from tests import factories
 
 
-class FakeClient:
+class FakeClient(factories.FakeClient):
     def __init__(self, torrents):
-        self.items = torrents
+        super().__init__(torrents)
         self.calls = []
-
-    def torrents(self, fields, hashes=None):
-        return [dict(t) for t in self.items]
 
     def start(self, hashes):
         self.calls.append(("start", tuple(hashes)))
@@ -35,16 +33,16 @@ class Webhooks:
 
 
 def torrent(n, name="Tv.Series.S01E01-NOGRP", status=tr.STATUS_STOPPED, done=1.0, ratio=0.0, mode=0, limit=0.0, size=100):
-    return {
-        "hash_string": f"{n:040x}",
-        "name": name,
-        "status": status,
-        "percent_done": done,
-        "upload_ratio": ratio,
-        "seed_ratio_mode": mode,
-        "seed_ratio_limit": limit,
-        "size_when_done": size,
-    }
+    return factories.make_torrent(
+        hash_string=f"{n:040x}",
+        name=name,
+        status=status,
+        percent_done=done,
+        upload_ratio=ratio,
+        seed_ratio_mode=mode,
+        seed_ratio_limit=limit,
+        size_when_done=size,
+    )
 
 
 def run(tmp_path, torrents, dry_run=False):
@@ -154,9 +152,7 @@ def test_stopped_torrents_are_processed_smallest_first(tmp_path):
 
 
 def test_recheck_skips_when_command_disabled(tmp_path, jsonrpc_server):
-    jsonrpc_server.torrents = [
-        {"id": 1, "hashString": "e" * 40, "name": "X", "status": 0, "percentDone": 1.0, "seedRatioMode": 2}
-    ]
+    jsonrpc_server.torrents = [torrent(0xE, name="X", status=tr.STATUS_STOPPED, mode=tr.LIMIT_UNLIMITED)]
     path = tmp_path / "config.yml"
     path.write_text(
         f"transmission:\n  host: '{jsonrpc_server.host}'\n  retries: 0\ncommands:\n  recheck: false\n", encoding="utf-8"

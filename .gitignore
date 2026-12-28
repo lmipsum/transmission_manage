@@ -10,3 +10,4 @@ dist/
 logs/
 config/config.yml
 .coverage
+tests/fixtures/captured/

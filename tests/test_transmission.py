@@ -5,6 +5,7 @@ import pytest
 from modules import transmission as tr
 from modules.transmission import TransmissionClient
 from modules.transmission import TransmissionError
+from tests.factories import TORRENT_ROWS
 
 
 def client_for(server, **kwargs):
@@ -29,7 +30,7 @@ def test_falls_back_to_legacy_without_a_version_header(legacy_server):
     assert last["method"] == "torrent-get"
     assert last["arguments"]["fields"] == ["hashString", "name", "uploadRatio", "trackerStats"]
     # Responses come back with snake_case keys whichever protocol was used.
-    assert torrents[0]["hash_string"] == "a" * 40
+    assert torrents[0]["hash_string"] == TORRENT_ROWS[0]["hash_string"]
     assert torrents[0]["tracker_stats"][0]["last_announce_result"] == "Success"
 
 
@@ -40,7 +41,8 @@ def test_both_protocols_return_the_same_shape(jsonrpc_server, legacy_server):
 
 def test_torrents_by_hash_and_empty_hash_list(jsonrpc_server):
     client = client_for(jsonrpc_server)
-    assert [t["hash_string"] for t in client.torrents(["name"], hashes=["b" * 40])] == ["b" * 40]
+    second = TORRENT_ROWS[1]["hash_string"]
+    assert [t["hash_string"] for t in client.torrents(["name"], hashes=[second])] == [second]
     sent = len(jsonrpc_server.requests)
     assert client.torrents(["name"], hashes=[]) == []
     assert len(jsonrpc_server.requests) == sent  # no request for an empty selection

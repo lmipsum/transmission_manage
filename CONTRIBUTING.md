@@ -36,6 +36,7 @@ python -m pytest
 - Follow the existing code: ruff (`ruff check`, `ruff format`) with the settings in `ruff.toml`.
 - Keep module, function and config key names as in upstream where they apply.
 - Add or update tests for every behaviour change; prefer porting the matching upstream test.
+- Build test torrents and sessions with `tests/factories.py`; see [tests/fixtures/README.md](tests/fixtures/README.md).
 - Write code, comments, commit messages and issues in English.
 - Start each commit subject with a [Conventional Commits](https://www.conventionalcommits.org/) type and no scope, and reference an issue in the message (`Closes #12`): the commit-msg hook (`pre-commit install`) and CI check it.
 

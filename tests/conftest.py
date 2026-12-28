@@ -9,23 +9,18 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-TORRENTS = [
-    {
-        "id": 1,
-        "hashString": "a" * 40,
-        "name": "Example.Release.One",
-        "status": 6,
-        "uploadRatio": -2,
-        "trackerStats": [{"host": "tracker-one.example.org:443", "lastAnnounceResult": "Success", "isBackup": False}],
-    },
-    {"id": 2, "hashString": "b" * 40, "name": "Example.Release.Two", "status": 0, "uploadRatio": 0.5, "trackerStats": []},
-]
+from tests.factories import TORRENT_ROWS  # noqa: E402
 
 
 def _to_snake(name):
     import re
 
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()
+
+
+def _to_camel(name):
+    head, *rest = name.split("_")
+    return head + "".join(part.title() for part in rest)
 
 
 class FakeTransmission:
@@ -37,7 +32,7 @@ class FakeTransmission:
         self.session_id = "sid-1"
         self.expire_session_after = None  # rotate the session id after N successful requests
         self.served = 0
-        self.torrents = [dict(t) for t in TORRENTS]
+        self.torrents = [dict(t) for t in TORRENT_ROWS[:2]]  # snake_case, as JSON-RPC answers
         self.fail_with = None  # (http_code, None) to force an HTTP error
         self.jsonrpc_error = None
         server = self
@@ -93,7 +88,7 @@ class FakeTransmission:
     def result(self, method, params, snake):
         def keys(obj):
             if isinstance(obj, dict):
-                return {(_to_snake(k) if snake else k): keys(v) for k, v in obj.items()}
+                return {(k if snake else _to_camel(k)): keys(v) for k, v in obj.items()}
             if isinstance(obj, list):
                 return [keys(v) for v in obj]
             return obj
@@ -103,8 +98,9 @@ class FakeTransmission:
         if method in ("torrent_get", "torrent-get"):
             torrents = self.torrents
             if "ids" in params:
-                torrents = [t for t in torrents if t["hashString"] in params["ids"] or t["id"] in params["ids"]]
-            return {"torrents": keys(torrents)}
+                torrents = [t for t in torrents if t.get("hash_string") in params["ids"]]
+            wanted = {k if snake else _to_snake(k) for k in params.get("fields", [])}
+            return {"torrents": keys([{k: v for k, v in t.items() if k in wanted} for t in torrents])}
         return {}
 
     def close(self):

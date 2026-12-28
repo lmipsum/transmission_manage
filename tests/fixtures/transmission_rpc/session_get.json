@@ -1,0 +1,35 @@
+{
+  "idle_seeding_limit_enabled": false,
+  "incomplete_dir": "/path/to/downloads/incomplete",
+  "incomplete_dir_enabled": false,
+  "rpc_version_semver": "6.0.1",
+  "seed_ratio_limit": 2.0,
+  "seed_ratio_limited": false,
+  "units": {
+    "memory_bytes": 1024,
+    "memory_units": [
+      "B",
+      "KiB",
+      "MiB",
+      "GiB",
+      "TiB"
+    ],
+    "size_bytes": 1000,
+    "size_units": [
+      "B",
+      "kB",
+      "MB",
+      "GB",
+      "TB"
+    ],
+    "speed_bytes": 1000,
+    "speed_units": [
+      "B/s",
+      "kB/s",
+      "MB/s",
+      "GB/s",
+      "TB/s"
+    ]
+  },
+  "version": "4.1.5 (0000000000)"
+}

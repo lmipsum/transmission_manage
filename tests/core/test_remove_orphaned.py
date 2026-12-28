@@ -9,6 +9,8 @@ import transmission_manage
 from modules.config import Config
 from modules.core import remove_orphaned as ro
 from modules.util import Failed
+from tests.factories import FakeClient
+from tests.factories import make_torrent
 
 DAY = 86400
 
@@ -19,18 +21,6 @@ def write(path, age_days=10, data=b"x"):
     stamp = time.time() - age_days * DAY
     os.utime(path, (stamp, stamp))
     return path
-
-
-class FakeClient:
-    def __init__(self, torrents, session=None):
-        self.items = torrents
-        self.sess = session or {}
-
-    def torrents(self, fields, hashes=None):
-        return [dict(t) for t in self.items]
-
-    def session(self, fields=None):
-        return dict(self.sess)
 
 
 class Webhooks:
@@ -55,13 +45,7 @@ def context(tmp_path, root, torrents, orphaned="", commands=None, remote=None, s
 
 
 def tor(download_dir, *names, done=1.0):
-    return {
-        "hash_string": "a" * 40,
-        "name": names[0],
-        "download_dir": str(download_dir),
-        "percent_done": done,
-        "files": [{"name": n} for n in names],
-    }
+    return make_torrent(name=names[0], download_dir=str(download_dir), percent_done=done, files=[{"name": n} for n in names])
 
 
 # --- helpers ------------------------------------------------------------------------------------------
